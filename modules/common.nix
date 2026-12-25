@@ -61,6 +61,16 @@
 
 	programs.fish.enable = true;
 
+	# System-level rather than home-manager: the home-manager module only runs
+	# `nh clean user`, which never prunes system generations, so old kernels
+	# pile up on the ESP.
+	programs.nh = {
+		enable = true;
+		flake = "/home/arcade/nixos";
+		clean.enable = true;
+		clean.extraArgs = "--keep-since 7d --keep 5";
+	};
+
 	nixpkgs.overlays = [ (import ../overlays) ];
 	nixpkgs.config.allowUnfree = true;
 

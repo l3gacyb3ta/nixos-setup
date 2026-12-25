@@ -31,14 +31,21 @@
 
 	networking.hostName = "cascades";
 	networking.networkmanager.wifi.backend = "iwd";
+	# iwd owns the saved networks (use iwctl). By default NetworkManager writes
+	# its own profiles over iwd's, and one without a stored password wipes the
+	# password iwd had saved.
+	networking.networkmanager.settings.main.iwd-config-path = "";
+
+	hardware.bluetooth.enable = true;
+
+	# there's no swap partition, and the asahi kernel gets compiled on here
+	zramSwap.enable = true;
 
 	programs.niri.enable = true;
 
 	environment.systemPackages = with pkgs; [
-		alacritty
 		fuzzel
-		brightnessctl
-		xwayland-satellite
+		xwayland-satellite # niri starts it on demand, it just has to be in PATH
 	];
 
 	fonts.packages = [ pkgs.go-font ];

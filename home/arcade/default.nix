@@ -1,4 +1,21 @@
 { pkgs, lib, inputs, ... }:
+
+let
+	helium = inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default;
+
+	# Chromium multiplies wayland touchpad scrolling by 12. This feature, still
+	# off by default, brings that down to 2.5 and leaves scroll wheels alone.
+	# Only the last --enable-features counts, so repeat the one the flake sets.
+	helium-scroll-fix = pkgs.symlinkJoin {
+		name = "helium-scroll-fix";
+		paths = [ helium ];
+		nativeBuildInputs = [ pkgs.makeWrapper ];
+		postBuild = ''
+			wrapProgram $out/bin/helium \
+				--add-flags "--enable-features=WaylandWindowDecorations,WaylandUnscaledTouchpadScrolling"
+		'';
+	};
+in
 {
 	home.stateVersion = "26.05";
 
@@ -19,13 +36,6 @@
 				email = "l3gacy.b3ta@gmail.com";
 			};
 			settings.init.defaultBranch = "main";
-		};
-
-		nh = {
-			enable = true;
-			clean.enable = true;
-			clean.extraArgs = "--keep-since 7d --keep 5";
-			flake = "/home/arcade/nixos";
 		};
 
 		fish = {
@@ -64,7 +74,7 @@
 		# thingy
 		zotero
 		pkgs.gram
-		inputs.helium.packages.${pkgs.system}.default
+		helium-scroll-fix
 		deluge
 		pkgs.thoth
 

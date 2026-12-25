@@ -9,22 +9,6 @@
 			inputs.nixpkgs.follows = "nixpkgs";
 		};
 
-		disko = {
-			url = "github:nix-community/disko";
-			inputs.nixpkgs.follows = "nixpkgs";
-		};
-		sops-nix = {
-			url = "github:Mic92/sops-nix";
-			inputs.nixpkgs.follows = "nixpkgs";
-		};
-		# Private repo, so ssh rather than the github: fetcher, which would
-		# need a token. nixos-anywhere ships the locked inputs to the target,
-		# so the box does not fetch this during the initial install.
-		mega-app = {
-			url = "git+ssh://git@github.com/l3gacyb3ta/mega-app.git?ref=main";
-			inputs.nixpkgs.follows = "nixpkgs";
-		};
-
 		# Upstream helium-linux ships per-arch tarballs; this flake picks the right
 		# one (AlvaroParker/helium-nix hardcoded the x86_64 AppImage, so the
 		# aarch64 build was an unrunnable amd64 binary).
@@ -40,19 +24,7 @@
 		#affinity-nix.url = "github:mrshmllow/affinity-nix";
 	};
 
-	outputs = { self, nixpkgs, nixos-hardware, home-manager, disko, sops-nix, mega-app, apple-silicon, ... }@inputs: {
-		# board.arcades.agency — Hetzner Cloud, runs the mega-app and nothing else.
-		nixosConfigurations.board = nixpkgs.lib.nixosSystem {
-			system = "x86_64-linux";
-			specialArgs = { inherit inputs; };
-			modules = [
-				disko.nixosModules.disko
-				sops-nix.nixosModules.sops
-				mega-app.nixosModules.megaapp
-				./hosts/board/default.nix
-			];
-		};
-
+	outputs = { self, nixpkgs, nixos-hardware, home-manager, apple-silicon, ... }@inputs: {
 		nixosConfigurations.framework = nixpkgs.lib.nixosSystem {
 			specialArgs = { inherit inputs; };
 			modules = [
