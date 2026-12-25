@@ -32,6 +32,11 @@
 	networking.hostName = "cascades";
 	networking.networkmanager.wifi.backend = "iwd";
 
+	hardware.bluetooth.enable = true;
+
+	# there's no swap partition, and the asahi kernel gets compiled on here
+	zramSwap.enable = true;
+
 	programs.niri.enable = true;
 
 	environment.systemPackages = with pkgs; [
