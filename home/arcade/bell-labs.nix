@@ -189,7 +189,6 @@ in
 				xkb { layout "us"; }
 			}
 			touchpad {
-				natural-scroll
 				// 0.48 is about 1:1 with the finger in alacritty; browsers and
 				// gtk apps multiply it further
 				scroll-factor 0.4
