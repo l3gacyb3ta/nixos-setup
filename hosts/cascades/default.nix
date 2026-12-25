@@ -35,10 +35,8 @@
 	programs.niri.enable = true;
 
 	environment.systemPackages = with pkgs; [
-		alacritty
 		fuzzel
-		brightnessctl
-		xwayland-satellite
+		xwayland-satellite # niri starts it on demand, it just has to be in PATH
 	];
 
 	fonts.packages = [ pkgs.go-font ];

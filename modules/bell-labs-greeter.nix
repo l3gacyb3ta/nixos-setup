@@ -1,4 +1,4 @@
-# Bell Labs login: tuigreet on greetd, cream VT palette, Go Mono console font.
+# Bell Labs login: tuigreet on greetd, cream VT palette, Gallant console font.
 # Theme lifted from @bunniemoder.
 { pkgs, lib, ... }:
 

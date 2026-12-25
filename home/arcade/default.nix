@@ -21,13 +21,6 @@
 			settings.init.defaultBranch = "main";
 		};
 
-		nh = {
-			enable = true;
-			clean.enable = true;
-			clean.extraArgs = "--keep-since 7d --keep 5";
-			flake = "/home/arcade/nixos";
-		};
-
 		fish = {
 			enable = true;
 
@@ -64,7 +57,7 @@
 		# thingy
 		zotero
 		pkgs.gram
-		inputs.helium.packages.${pkgs.system}.default
+		inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default
 		deluge
 		pkgs.thoth
 

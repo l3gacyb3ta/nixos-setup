@@ -61,7 +61,7 @@ let
 	cursor-size = 28;
 in
 {
-	home.packages = with pkgs; [ go-font brightnessctl swaybg ];
+	home.packages = with pkgs; [ brightnessctl swaybg ];
 
 	home.pointerCursor = {
 		name = "Adwaita";
@@ -78,6 +78,9 @@ in
 				normal.family = "Go Mono";
 				size = 11;
 			};
+			# also multiplies touchpad scrolling, so the default of 3 makes the
+			# terminal scroll three times faster than everything else
+			scrolling.multiplier = 1;
 			colors = {
 				primary = { background = c.cream; foreground = c.ink; };
 				cursor = { text = c.cream; cursor = c.ink; };
@@ -186,7 +189,11 @@ in
 				xkb { layout "us"; }
 			}
 			touchpad {
-				scroll-factor 0.6
+				natural-scroll
+				// about 0.48 tracks the finger 1:1 on this panel at scale 2
+				scroll-factor 0.4
+				// pointer only, doesn't affect scrolling
+				accel-speed 0.2
 			}
 			mouse {
 				scroll-factor 1.0
@@ -218,9 +225,6 @@ in
 
 		prefer-no-csd
 		screenshot-path "~/Pictures/Screenshots/%Y-%m-%d %H-%M-%S.png"
-
-		spawn-at-startup "xwayland-satellite"
-		environment { DISPLAY ":0"; }
 
 		spawn-at-startup "swaybg" "-i" "${gridPaper}" "-m" "tile"
 
@@ -270,8 +274,8 @@ in
 			XF86AudioMute allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
 			XF86MonBrightnessUp { spawn "brightnessctl" "set" "5%+"; }
 			XF86MonBrightnessDown { spawn "brightnessctl" "set" "5%-"; }
-			Shift+XF86MonBrightnessUp { spawn "brightnessctl" "--device='kbd_backlight'" "set" "5%+"; }
-			Shift+XF86MonBrightnessDown { spawn "brightnessctl" "--device='kbd_backlight'" "set" "5%-"; }
+			Shift+XF86MonBrightnessUp { spawn "brightnessctl" "--device=kbd_backlight" "set" "5%+"; }
+			Shift+XF86MonBrightnessDown { spawn "brightnessctl" "--device=kbd_backlight" "set" "5%-"; }
 		}
 	'';
 }
