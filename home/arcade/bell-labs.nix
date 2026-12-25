@@ -190,7 +190,8 @@ in
 			}
 			touchpad {
 				natural-scroll
-				// about 0.48 tracks the finger 1:1 on this panel at scale 2
+				// 0.48 is about 1:1 with the finger in alacritty; browsers and
+				// gtk apps multiply it further
 				scroll-factor 0.4
 				// pointer only, doesn't affect scrolling
 				accel-speed 0.2
