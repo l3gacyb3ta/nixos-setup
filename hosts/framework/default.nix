@@ -1,4 +1,5 @@
-# Framework Desktop (Ryzen AI Max). Shared desktop bits live in
+# Framework Desktop (Ryzen AI Max): always-on services, local models, and
+# game mode on the TV. Shared desktop bits live in
 # ../../modules/common.nix.
 { config, pkgs, ... }:
 
@@ -6,6 +7,9 @@
   imports = [
     ./hardware-configuration.nix
     ../../modules/common.nix
+    ./gaming.nix
+    ./services.nix
+    ./llm.nix
   ];
 
   boot = {
@@ -13,57 +17,41 @@
       systemd-boot.enable = true;
       efi.canTouchEfiVariables = true;
     };
-    kernelParams = [
-      "ttm.pages_limit=12582912"
-      "amdgpu.gttsize=49152"
-    ];
     kernelPackages = pkgs.linuxPackages_latest;
+
+    # Does nothing until the TPM is enrolled with systemd-cryptenroll; until
+    # then boot asks for the passphrase. Enrolling brings services back after
+    # a reboot unattended, but login has no password, so anyone who can power
+    # the box on would be in.
+    initrd.luks.devices."luks-e872d443-53c0-4ed1-bb59-96ce27d6cc5b".crypttabExtraOpts = [
+      "tpm2-device=auto"
+    ];
   };
 
   networking.hostName = "framework";
 
-  services.xserver.enable = true;
-  services.displayManager.gdm.enable = true;
-  services.desktopManager.gnome.enable = true;
-  services.xserver.xkb = {
-    layout = "us";
-    variant = "";
+  # The big drive: steam library and models.
+  fileSystems."/data" = {
+    device = "/dev/disk/by-label/data";
+    fsType = "ext4";
+    options = [ "nofail" "noatime" "x-systemd.device-timeout=10s" ];
+  };
+
+  # Always on, whatever steam or a power button asks for.
+  systemd.targets = {
+    sleep.enable = false;
+    suspend.enable = false;
+    hibernate.enable = false;
+    hybrid-sleep.enable = false;
   };
 
   services.printing.enable = true;
 
-  xdg.portal = {
-    enable = true;
-    extraPortals = with pkgs; [
-      xdg-desktop-portal-wlr
-      xdg-desktop-portal-gtk
-    ];
-  };
-
   environment.systemPackages = with pkgs; [
-    gnomeExtensions.dash-to-dock
-    gnomeExtensions.blur-my-shell
-    gnomeExtensions.caffeine
-
     vulkan-tools
-    (llama-cpp.override { vulkanSupport = true; })
   ];
-
-  # services = {
-  #   ollama = {
-  #     enable = true;
-  #     package = pkgs.ollama-rocm;
-  #     rocmOverrideGfx = "11.5.1";
-  #     environmentVariables = {
-  #       OLLAMA_FLASH_ATTENTION = "1";
-  #       OLLAMA_KEEP_ALIVE = "-1";
-  #     };
-  #   };
-  #   open-webui = {
-  #     enable = true;
-  #     port = 8091;
-  #   };
-  # };
+  
+  services.tailscale.extraSetFlags = [ "--ssh" ];
 
   system.stateVersion = "26.05"; # Did you read the comment?
 }

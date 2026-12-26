@@ -1,5 +1,4 @@
 # Bell Labs desktop: niri + waybar + alacritty + fastfetch, cream and navy.
-# Only imported on the mbp.
 { pkgs, lib, ... }:
 
 let

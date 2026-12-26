@@ -21,22 +21,37 @@
 		# binary cache, so the first build compiles the kernel on the mac.
 		apple-silicon.url = "github:nix-community/nixos-apple-silicon/release-2026-07-30";
 
+		# The framework box follows unstable because that's all Jovian supports.
+		# cascades stays on the release branch.
+		nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+		home-manager-unstable = {
+			url = "github:nix-community/home-manager";
+			inputs.nixpkgs.follows = "nixpkgs-unstable";
+		};
+		jovian = {
+			url = "github:Jovian-Experiments/Jovian-NixOS";
+			inputs.nixpkgs.follows = "nixpkgs-unstable";
+		};
+
 		#affinity-nix.url = "github:mrshmllow/affinity-nix";
 	};
 
 	outputs = { self, nixpkgs, nixos-hardware, home-manager, apple-silicon, ... }@inputs: {
-		nixosConfigurations.framework = nixpkgs.lib.nixosSystem {
+		nixosConfigurations.framework = inputs.nixpkgs-unstable.lib.nixosSystem {
 			specialArgs = { inherit inputs; };
 			modules = [
 				nixos-hardware.nixosModules.framework-desktop-amd-ai-max-300-series
+				inputs.jovian.nixosModules.default
 				./hosts/framework/default.nix
-				./hosts/framework/hardware-configuration.nix
-				home-manager.nixosModules.home-manager
+				inputs.home-manager-unstable.nixosModules.home-manager
 				{
 					home-manager.useGlobalPkgs = true;
 					home-manager.useUserPackages = true;
 					home-manager.extraSpecialArgs = { inherit inputs; };
-					home-manager.users.arcade = import ./home/arcade;
+					home-manager.users.arcade.imports = [
+						./home/arcade
+						./home/arcade/bell-labs.nix
+					];
 				}
 
 			 ({ pkgs, ... }: {

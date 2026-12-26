@@ -1,4 +1,4 @@
-{ pkgs, lib, inputs, ... }:
+{ pkgs, lib, inputs, osConfig, ... }:
 
 let
 	helium = inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default;
@@ -72,7 +72,6 @@ in
 		devenv
 
 		# thingy
-		zotero
 		pkgs.gram
 		helium-scroll-fix
 		deluge
@@ -89,5 +88,8 @@ in
 	] ++ lib.optionals pkgs.stdenv.hostPlatform.isx86_64 [
 		# x86-only: slack is a prebuilt amd64 binary
 		slack
+	] ++ lib.optionals (osConfig.networking.hostName != "framework") [
+		# unstable marks it insecure (bundles the EOL firefox esr 140)
+		zotero
 	];
 }

@@ -23,4 +23,4 @@ jobs:
         with:
           pr-title: "flake.lock: weekly update"
           pr-labels: dependencies
-          inputs: nixpkgs nixos-hardware home-manager disko sops-nix helium
+          inputs: nixpkgs nixpkgs-unstable nixos-hardware home-manager home-manager-unstable jovian disko sops-nix helium
