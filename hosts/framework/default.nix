@@ -1,7 +1,7 @@
 # Framework Desktop (Ryzen AI Max): always-on services, local models, and
 # game mode on the TV. Shared desktop bits live in
 # ../../modules/common.nix.
-{ config, pkgs, ... }:
+{ config, pkgs, inputs, ... }:
 
 {
   imports = [
@@ -50,7 +50,19 @@
   environment.systemPackages = with pkgs; [
     vulkan-tools
   ];
-  
+
+  # Unstable regressions (devenv-nix 2.35 vs libgit2 2.0, deluge-gtk failing
+  # pythonMetadataCheckPhase). Drop once nixpkgs-unstable fixes both.
+  nixpkgs.overlays = [
+    (_: prev:
+      let
+        stable = inputs.nixpkgs.legacyPackages.${prev.stdenv.hostPlatform.system};
+      in
+      {
+        inherit (stable) devenv deluge;
+      })
+  ];
+
   services.tailscale.extraSetFlags = [ "--ssh" ];
 
   system.stateVersion = "26.05"; # Did you read the comment?

@@ -55,6 +55,17 @@ in
       unitConfig.ConditionDirectoryNotEmpty = dir;
     }) dataDir;
 
+  # Announce framework.local over mDNS and resolve .local hosts on the LAN.
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    openFirewall = true;
+    settings.publish = {
+      disable-publishing = false;
+      publish-addresses = true;
+    };
+  };
+
   networking.firewall = {
     allowedTCPPorts = [
       8123 # home assistant
